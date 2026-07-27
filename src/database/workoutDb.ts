@@ -8,10 +8,39 @@ import { useDataStore } from '../store/useDataStore';
 import { Workout, WorkoutExercise, WorkoutSet, WorkoutSummary } from '../types/workout';
 import { generateUUID } from '../utils/helpers';
 import { getDayOfWeek } from '../utils/dateUtils';
+import { SEED_EXERCISES } from '../data/seedData';
 
 export const getWorkoutByDate = (date: string): Workout | null => {
   const state = useDataStore.getState();
   return state.workouts.find(w => w.date === date) || null;
+};
+
+/**
+ * Get the sets from the last completed workout session for a given exercise.
+ * Used to display "last time" hints and pre-fill weights on new workouts.
+ */
+export const getLastWorkoutSetsForExercise = (
+  exerciseId: string,
+  currentWorkoutDate: string
+): Array<{ setNumber: number; weight: number; reps: number }> => {
+  const state = useDataStore.getState();
+
+  const pastWorkouts = state.workouts
+    .filter(w => w.isCompleted && w.date !== currentWorkoutDate)
+    .sort((a, b) => b.date.localeCompare(a.date));
+
+  for (const workout of pastWorkouts) {
+    const ex = workout.exercises.find(e => e.exerciseId === exerciseId);
+    if (ex && ex.sets.length > 0) {
+      return ex.sets.map(s => ({
+        setNumber: s.setNumber,
+        weight: s.weight,
+        reps: s.reps,
+      }));
+    }
+  }
+
+  return [];
 };
 
 export const createWorkout = (
@@ -24,18 +53,25 @@ export const createWorkout = (
 
   const exercises: WorkoutExercise[] = exerciseDetails.map((exercise, index) => {
     const workoutExerciseId = generateUUID();
-    
-    // Create 3 default sets for each exercise
-    const sets: WorkoutSet[] = Array.from({ length: 3 }, (_, i) => ({
+    const baseExercise = useDataStore.getState().exercises.find(e => e.id === exercise.id);
+    const seedCfg = SEED_EXERCISES.find(s => s.name === exercise.name);
+
+    // How many sets? Prefer seed config, else 3
+    const numSets = seedCfg?.defaultSets ?? 3;
+
+    // Pre-fill weight from last session, else seed default, else 0
+    const lastSets = getLastWorkoutSetsForExercise(exercise.id, date);
+    const lastWeight = lastSets.length > 0 ? lastSets[0].weight : (seedCfg?.defaultWeight ?? 0);
+    const lastReps   = lastSets.length > 0 ? lastSets[0].reps   : (seedCfg?.targetMinReps ?? 0);
+
+    const sets: WorkoutSet[] = Array.from({ length: numSets }, (_, i) => ({
       id: generateUUID(),
       workoutExerciseId,
       setNumber: i + 1,
-      reps: 0,
-      weight: 0,
+      reps: lastReps,
+      weight: lastWeight,
       isCompleted: false,
     }));
-
-    const baseExercise = useDataStore.getState().exercises.find(e => e.id === exercise.id);
 
     return {
       id: workoutExerciseId,
