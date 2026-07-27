@@ -15,6 +15,7 @@ import { useSettingsStore } from './src/store/useSettingsStore';
 import { useDataStore } from './src/store/useDataStore';
 import { colors, typography, spacing } from './src/theme';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
+import { runSeedIfNeeded } from './src/data/seedInitializer';
 
 export default function App() {
   // Load settings from AsyncStorage
@@ -26,9 +27,13 @@ export default function App() {
   // Setup notifications (runs after settings are loaded)
   useNotifications();
 
-  // Load settings on mount
+  // Load settings on mount, then run seed if this is the first launch
   useEffect(() => {
-    loadSettings();
+    const init = async () => {
+      await loadSettings();
+      await runSeedIfNeeded();
+    };
+    init();
   }, []);
 
   // Show loading screen while initializing
