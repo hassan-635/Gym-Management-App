@@ -29,6 +29,7 @@ import { Button } from '../components/common/Button';
 import { EmptyState } from '../components/common/EmptyState';
 import { formatDateShort, getDayOfWeek } from '../utils/dateUtils';
 import { calculateTotalVolume } from '../utils/helpers';
+import { getLastWorkoutSetsForExercise } from '../database/workoutDb';
 
 type WorkoutRouteProp = RouteProp<RootStackParamList, 'Workout'>;
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -195,6 +196,7 @@ export const WorkoutScreen: React.FC = () => {
                 <ExerciseRow
                   key={exercise.id}
                   exercise={exercise}
+                  previousSets={getLastWorkoutSetsForExercise(exercise.exerciseId, date)}
                   onUpdateSet={(setId, data) => updateSet(setId, exercise.id, data)}
                   onToggleSet={(setId) => handleToggleSet(setId, exercise.id)}
                   onAddSet={() => addSet(exercise.id)}
