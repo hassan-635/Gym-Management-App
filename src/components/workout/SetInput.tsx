@@ -18,6 +18,7 @@ import { triggerHaptic } from '../../utils/helpers';
 
 interface SetInputProps {
   set: WorkoutSet;
+  previousHint?: { weight: number; reps: number };
   onUpdate: (data: { reps?: number; weight?: number; isCompleted?: boolean }) => void;
   onToggleComplete: () => void;
   onRemove?: () => void;
@@ -26,6 +27,7 @@ interface SetInputProps {
 
 export const SetInput: React.FC<SetInputProps> = ({
   set,
+  previousHint,
   onUpdate,
   onToggleComplete,
   onRemove,
@@ -127,6 +129,15 @@ export const SetInput: React.FC<SetInputProps> = ({
           <Ionicons name="close-circle" size={18} color={colors.text.muted} />
         </TouchableOpacity>
       )}
+
+      {/* Previous Hint */}
+      {previousHint && previousHint.reps > 0 && (
+        <View style={styles.hintContainer}>
+          <Text style={styles.hintText}>
+            {previousHint.weight > 0 ? `${previousHint.weight}kg × ` : ''}{previousHint.reps}
+          </Text>
+        </View>
+      )}
     </View>
   );
 };
@@ -139,6 +150,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     borderRadius: borderRadius.sm,
     marginBottom: spacing.xs,
+    flexWrap: 'wrap',
   },
   setNumberContainer: {
     width: 28,
@@ -194,5 +206,17 @@ const styles = StyleSheet.create({
   removeButton: {
     marginLeft: spacing.xs,
     padding: spacing.xxs,
+  },
+  hintContainer: {
+    width: '100%',
+    paddingLeft: 28 + spacing.md, // align with inputs (setNumber width + margin)
+    marginTop: -spacing.xxs,
+    marginBottom: spacing.xxs,
+  },
+  hintText: {
+    fontSize: 10,
+    color: colors.text.muted,
+    fontStyle: 'italic',
+    opacity: 0.7,
   },
 });

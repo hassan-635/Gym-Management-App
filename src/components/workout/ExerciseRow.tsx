@@ -14,6 +14,7 @@ import { SetInput } from './SetInput';
 
 interface ExerciseRowProps {
   exercise: WorkoutExercise;
+  previousSets: Array<{ setNumber: number; weight: number; reps: number }>;
   onUpdateSet: (setId: string, data: { reps?: number; weight?: number; isCompleted?: boolean }) => void;
   onToggleSet: (setId: string) => void;
   onAddSet: () => void;
@@ -23,6 +24,7 @@ interface ExerciseRowProps {
 
 export const ExerciseRow: React.FC<ExerciseRowProps> = ({
   exercise,
+  previousSets,
   onUpdateSet,
   onToggleSet,
   onAddSet,
@@ -87,16 +89,20 @@ export const ExerciseRow: React.FC<ExerciseRowProps> = ({
           </View>
 
           {/* Individual Sets */}
-          {exercise.sets.map((set) => (
-            <SetInput
-              key={set.id}
-              set={set}
-              onUpdate={(data) => onUpdateSet(set.id, data)}
-              onToggleComplete={() => onToggleSet(set.id)}
-              onRemove={totalSets > 1 ? () => onRemoveSet(set.id) : undefined}
-              disabled={disabled}
-            />
-          ))}
+          {exercise.sets.map((set) => {
+            const prev = previousSets.find(p => p.setNumber === set.setNumber);
+            return (
+              <SetInput
+                key={set.id}
+                set={set}
+                previousHint={prev ? { weight: prev.weight, reps: prev.reps } : undefined}
+                onUpdate={(data) => onUpdateSet(set.id, data)}
+                onToggleComplete={() => onToggleSet(set.id)}
+                onRemove={totalSets > 1 ? () => onRemoveSet(set.id) : undefined}
+                disabled={disabled}
+              />
+            );
+          })}
 
           {/* Add Set Button */}
           {!disabled && !exercise.isCompleted && (
