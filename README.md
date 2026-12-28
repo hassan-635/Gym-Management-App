@@ -54,16 +54,20 @@ src/
 ## 🚀 Getting Started
 
 ```bash
+# Clone the repository and enter the project directory
+git clone https://github.com/hassan-635/Gym-Management-App.git
+cd Gym-Management-App
+
 # Install dependencies
 npm install
 
-# Start development server
+# Start the development server (choose one command)
 npx expo start
 
-# Run on Android
+# Or start directly on Android
 npx expo start --android
 
-# Run on iOS
+# Or start directly on iOS
 npx expo start --ios
 ```
 
