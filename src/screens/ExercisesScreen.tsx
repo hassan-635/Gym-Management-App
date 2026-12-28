@@ -139,7 +139,12 @@ export const ExercisesScreen: React.FC = () => {
           onChangeText={setSearchQuery}
         />
         {searchQuery.length > 0 && (
-          <TouchableOpacity onPress={() => setSearchQuery('')}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Clear exercise search"
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            onPress={() => setSearchQuery('')}
+          >
             <Ionicons name="close-circle" size={18} color={colors.text.muted} />
           </TouchableOpacity>
         )}
