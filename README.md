@@ -34,8 +34,8 @@ A complete **offline-first** gym workout tracking mobile app built with React Na
 ## 📁 Project Structure
 
 ```
+assets/              # App icon and platform images
 src/
-├── assets/           # Static assets
 ├── components/       # Reusable UI components
 │   ├── common/       # Button, Card, Modal, Badge, etc.
 │   ├── workout/      # ExerciseRow, SetInput, RestTimer
